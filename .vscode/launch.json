@@ -3,9 +3,9 @@
   "configurations": [
     {
       "type": "java",
-      "name": "CalculatorApp",
+      "name": "TaskApp",
       "request": "launch",
-      "mainClass": "CalculatorApp",
+      "mainClass": "TaskApp",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "vmArgs": "--module-path \"C:/Users/ahmed.jawad/Downloads/openjfx-27.0.1_windows-x64_bin-sdk/javafx-sdk-27.0.1/lib\" --add-modules javafx.controls"
