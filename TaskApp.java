@@ -26,10 +26,10 @@ public class TaskApp extends Application{
     public static class Task {   
         private String title;
         private int priority;      
-        private int dueDate;
+        private String dueDate;
         private boolean done;
 
-        public Task(String title, int priority, int dueDate) {
+        public Task(String title, int priority, String dueDate) {
             this.title = title;
             this.priority = priority;
             this.dueDate = dueDate;
@@ -44,7 +44,7 @@ public class TaskApp extends Application{
         { 
             return priority; 
         }
-        public int getDueDate()  
+        public String getDueDate()  
         { 
             return dueDate; 
         }
@@ -60,15 +60,16 @@ public class TaskApp extends Application{
 
     private ArrayList<Task> tasks = new ArrayList<>();
     private String searchText = "";
-    private boolean sortByPriority = false;
-    private int priority = 0;
+    //private boolean sortByPriority = false;
+    private int priority = 2;
 
     private TextField titleBox = new TextField();
     private TextField dateBox = new TextField();
     private TextField searchBox = new TextField();
-    Button sortDateButton = new Button("Sort by Due Date");
     Button sortPriorityButton = new Button("Sort by Priority");
+    private Label priorityLabel = new Label("Priority: Medium");
     private VBox taskBox = new VBox(10);
+
     @Override 
     public void start(Stage primaryStage) {
 
@@ -83,8 +84,9 @@ public class TaskApp extends Application{
        
 
         Button searchButton = new Button("Search");
-        HBox searchRow = new HBox(10, searchBox, searchButton, sortDateButton, sortPriorityButton);
-    
+        searchBox.setPromptText("Search for a task");
+        HBox searchRow = new HBox(10, searchBox, searchButton, sortPriorityButton);
+        searchRow.setAlignment(Pos.CENTER_LEFT);
         
 
         AddTaskHandler addHandler = new AddTaskHandler();
@@ -110,7 +112,6 @@ public class TaskApp extends Application{
         searchBox.setOnAction(searchHandler);
 
         SortHandler sortHandler = new SortHandler();
-        sortDateButton.setOnAction(sortHandler);
         sortPriorityButton.setOnAction(sortHandler);
 
         VBox vbox = new VBox(10, addRow, priorityRow, searchRow);
@@ -127,15 +128,11 @@ public class TaskApp extends Application{
         public void handle(ActionEvent event) {
             String title = titleBox.getText();
             if(title.equals("")){
-                titleBox.setText("Enter a Task Name");
+                titleBox.setText("Enter a Task Name");      //showError.
                 return;
             }
 
-            int dueDate = Integer.parseInt(dateBox.getText());
-            if(dueDate < 0){
-                dateBox.setText("Date must be month and day ex: 12/8");
-                return;
-            }
+            String dueDate = dateBox.getText();
             
             tasks.add(new Task(title, priority, dueDate));
 
@@ -158,7 +155,7 @@ public class TaskApp extends Application{
                 priority = 2;
             else
                 priority = 3;
-            
+            //priorityLabel.setText("Priority: " + level);
            
         }
     }
