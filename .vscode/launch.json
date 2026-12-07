@@ -8,7 +8,8 @@
       "mainClass": "TaskApp",
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
-      "vmArgs": "--module-path \"C:/Users/ahmed.jawad/Downloads/openjfx-27.0.1_windows-x64_bin-sdk/javafx-sdk-27.0.1/lib\" --add-modules javafx.controls"
+      //"vmArgs": "--module-path \"C:/Users/ahmed.jawad/Downloads/openjfx-27.0.1_windows-x64_bin-sdk/javafx-sdk-27.0.1/lib\" --add-modules javafx.controls"
+      "vmArgs": "--module-path \"C:/Users/joe/Downloads/openjfx-27.0.1.1_windows-x64_bin-sdk/javafx-sdk-27.0.1.1/lib\" --add-modules javafx.controls"
     }
   ]
 }
