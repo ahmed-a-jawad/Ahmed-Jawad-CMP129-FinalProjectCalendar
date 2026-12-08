@@ -13,25 +13,25 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Text;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
 public class TaskApp extends Application{
 
-    public static class Task {   
+    public static class Task {          //Task class to hold task information
         private String title;
         private int priority;      
         private String dueDate;
         private boolean done;
 
-        public Task(String title, int priority, String dueDate) {
+        public Task(String title, int priority, String dueDate) {   //task constructor
             this.title = title;
             this.priority = priority;
             this.dueDate = dueDate;
             this.done = false;
         }
         
-        public String getTitle()       
+        public String getTitle()       //getter and setter methods for task attributes
         { 
             return title; 
         }
@@ -53,54 +53,60 @@ public class TaskApp extends Application{
         }
     }
 
-    private ArrayList<Task> tasks = new ArrayList<>();
-    private String searchText = "";
-    private int priority = 2;
-    private String[] prioritySelect = {"High", "Medium", "Low"};
+    private ArrayList<Task> tasks = new ArrayList<>();  //list to hold tasks
+    private String searchText = "";                     //holds search text
+    private int priority = 2;                           //default Medium priority
+    private String[] priorityLabels = {"High", "Medium", "Low"};        //priority Levels
 
-    private TextField titleBox = new TextField();
+    private TextField titleBox = new TextField();           //title, date, and search text boxes
     private TextField dateBox = new TextField();
     private TextField searchBox = new TextField();
-    Button sortPriorityButton = new Button("Sort by Priority");
-    private Text priorityText = new Text("Priority: Medium");
+    Button sortPriorityButton = new Button("Sort by Priority");             //buttons to sort and select priority
+    private Label priorityText = new Label("Priority: Medium");
+    private Label appTitle = new Label("Task List");
     
-    private BorderPane root = new BorderPane();  
+    private BorderPane border = new BorderPane();                       //border pane
     
 
     @Override 
-    public void start(Stage primaryStage) {
+    public void start(Stage primaryStage) {             //start method
 
-        titleBox.setPromptText("Task Name");
+        titleBox.setPromptText("Task Name");            //task name prompt text
 
-        dateBox.setPromptText("date (12/25)");
+        dateBox.setPromptText("date (12/25)");          //date prompt text
         Button addButton = new Button("Add Task");
 
-        HBox addRow = new HBox(8, titleBox, dateBox, addButton);
-        addRow.setAlignment(Pos.CENTER_LEFT);
+        HBox titleRow = new HBox(8, appTitle);   
+        appTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");     
+        titleRow.setAlignment(Pos.CENTER);
+
+
+        HBox inputRow = new HBox(8, titleBox, dateBox);        //row for task title and date box
+        inputRow.setAlignment(Pos.CENTER_LEFT);
 
 
         Button searchButton = new Button("Search");
-        searchBox.setPromptText("Search for a task");
-        HBox searchRow = new HBox(10, searchBox, searchButton, sortPriorityButton);
+        searchBox.setPromptText("Search for a task");       //search prompt text
+        HBox searchRow = new HBox(10, searchBox, searchButton, sortPriorityButton);     //row for search box, search button, and sort button
         searchRow.setAlignment(Pos.CENTER_LEFT);
         
+        HBox addRow = new HBox(8, addButton);        //row for add task button
+        addRow.setAlignment(Pos.CENTER_LEFT);
 
-        AddTaskHandler addHandler = new AddTaskHandler();
+        AddTaskHandler addHandler = new AddTaskHandler();   //add task handler
         addButton.setOnAction(addHandler);
         titleBox.setOnAction(addHandler);
 
-        PriorityHandler priorityHandler = new PriorityHandler();
+        PriorityHandler priorityHandler = new PriorityHandler();    //priority handler
         Button highButton = new Button("High");
-        Button mediumButton = new Button("Medium");
+        Button mediumButton = new Button("Medium");         //priority buttons
         Button lowButton = new Button("Low");
-        Button prioritySelection[] = {highButton, mediumButton, lowButton};
-        for(Button p : prioritySelection){
+        Button prioritySelection[] = {highButton, mediumButton, lowButton}; //priority buttons
+        for(Button p : prioritySelection) {
             p.setOnAction(priorityHandler);
         }
-        HBox priorityRow = new HBox(8, highButton, mediumButton, lowButton, priorityText);
+        HBox priorityRow = new HBox(8, highButton, mediumButton, lowButton, priorityText);  //row for priority buttons
         priorityRow.setAlignment(Pos.CENTER_LEFT);
-
-        
 
         SearchHandler searchHandler = new SearchHandler();
         searchButton.setOnAction(searchHandler);
@@ -109,13 +115,13 @@ public class TaskApp extends Application{
         SortHandler sortHandler = new SortHandler();
         sortPriorityButton.setOnAction(sortHandler);
 
-        VBox vbox = new VBox(10, addRow, priorityRow, searchRow);   
+        VBox vbox = new VBox(10, titleRow, inputRow, priorityRow, searchRow, addRow);   
         
         vbox.setPadding(new Insets(15, 15, 5, 15));
-        root.setTop(vbox);
+        border.setTop(vbox);
         showTasks();
 
-        Scene scene = new Scene(root,1280,720);
+        Scene scene = new Scene(border,1280,720);
         primaryStage.setScene(scene);
         primaryStage.setTitle("Task Scheduler");
         primaryStage.show();
@@ -194,6 +200,20 @@ public class TaskApp extends Application{
         }
     }
 
+    private class DeleteHandler implements EventHandler<ActionEvent> {
+        private Task task;
+
+        public DeleteHandler(Task task) {
+            this.task = task;
+        }
+
+        @Override
+        public void handle(ActionEvent event) {
+            tasks.remove(task);
+            showTasks();
+        }
+    }
+
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setContentText(message);
@@ -223,70 +243,78 @@ public class TaskApp extends Application{
         currentGrid.setPadding(new Insets(5, 15, 15, 15));
 
 
-        currentGrid.add(new Text("Status               "), 0, 0);      
-        currentGrid.add(new Text("Name"), 1, 0);        
-        currentGrid.add(new Text("Due Date"), 2, 0);    
-        currentGrid.add(new Text("Priority"), 3, 0);    
+        currentGrid.add(new Label("        Status          "), 0, 0);
+        currentGrid.add(new Label("Name        "), 1, 0);
+        currentGrid.add(new Label("Due Date"), 2, 0);
+        currentGrid.add(new Label("Priority"), 3, 0);
 
         GridPane completedGrid = new GridPane();       
         completedGrid.setHgap(15);                      
         completedGrid.setVgap(10);                      
         completedGrid.setPadding(new Insets(5, 15, 15, 15));
 
-        completedGrid.add(new Text("Name    "), 0, 0);
-        completedGrid.add(new Text("Due Date"), 1, 0);
-        completedGrid.add(new Text("Priority"), 2, 0);
+        completedGrid.add(new Label("Name    "), 1, 0);
+        completedGrid.add(new Label("Due Date"), 2, 0);
+        completedGrid.add(new Label("Priority"), 3, 0);
         
         
 
         int activeRow = 1;                                            
         int doneRow = 1;                                                
         for (Task t : tasks) {
-            if (!t.getTitle().toLowerCase().contains(searchText))
-                continue;
-
-            String text = t.getTitle();            
-
-            if (t.taskDone()==true) {                    //completed tasks go in the right side grid
-                completedGrid.add(new Text(text), 0, doneRow);                             
-                completedGrid.add(new Text(t.getDueDate()), 1, doneRow);                       
-                completedGrid.add(new Text(prioritySelect[t.getPriority() - 1]), 2, doneRow);   
-                doneRow++;
-            } else {
-                Button doneButton = new Button("Mark as Done");                 
-                doneButton.setOnAction(new DoneHandler(t));             
-                currentGrid.add(doneButton, 0, activeRow);                                    
-                currentGrid.add(new Text(text), 1, activeRow);                                 
-                currentGrid.add(new Text(t.getDueDate()), 2, activeRow);                       
-                currentGrid.add(new Text(prioritySelect[t.getPriority() - 1]), 3, activeRow);   
-                activeRow++;                       //next task goes one row down
+            if (t.getTitle().contains(searchText)) {
+                String task = t.getTitle(); 
+            
+                if (t.taskDone()==true) {
+                    Button undoButton = new Button("Undo");
+                    undoButton.setOnAction(new DoneHandler(t));
+                    completedGrid.add(undoButton, 0, doneRow);
+                    completedGrid.add(new Label(task), 1, doneRow);
+                    completedGrid.add(new Label(t.getDueDate()), 2, doneRow);
+                    completedGrid.add(new Label(priorityLabels[t.getPriority() - 1]), 3, doneRow);
+                    Button deleteButton = new Button("Delete");
+                    deleteButton.setOnAction(new DeleteHandler(t));
+                    completedGrid.add(deleteButton, 4, doneRow);
+                    doneRow++;
+                } else {
+                    Button doneButton = new Button("Mark as Done");                 
+                    doneButton.setOnAction(new DoneHandler(t));             
+                    currentGrid.add(doneButton, 0, activeRow);                                    
+                    currentGrid.add(new Label(task), 1, activeRow);
+                    currentGrid.add(new Label(t.getDueDate()), 2, activeRow);
+                    currentGrid.add(new Label(priorityLabels[t.getPriority() - 1]), 3, activeRow);
+                    Button deleteButton = new Button("Delete");
+                    deleteButton.setOnAction(new DeleteHandler(t));
+                    currentGrid.add(deleteButton, 4, activeRow);
+                    activeRow++;
+                }
             }
         }
 
-        //Text completedTitle = new Text("Completed Tasks");              //header for the right side section
-        
+        if (activeRow == 1) {
+            currentGrid.add(new Label("No tasks"), 1, 1);
+        }
         String boxStyle = "-fx-border-color: black; -fx-border-width: 1;";
-        Text currentTitle = new Text("Current Tasks");
+        Label currentTitle = new Label("Current Tasks");
         VBox currentSection = new VBox(10, currentTitle, currentGrid);
         currentSection.setAlignment(Pos.TOP_CENTER);
+        currentGrid.setAlignment(Pos.TOP_CENTER);
         currentSection.setPadding(new Insets(15));
         currentGrid.setStyle(boxStyle);
 
-        // right box
-        Text completedTitle = new Text("Completed Tasks");
+        Label completedTitle = new Label("Completed Tasks");
         VBox completedSection = new VBox(10, completedTitle, completedGrid);
         completedSection.setAlignment(Pos.TOP_CENTER);
         completedGrid.setAlignment(Pos.TOP_CENTER);
-        completedSection.setPrefWidth(400);
+        completedSection.setPrefWidth(640);
         completedSection.setPadding(new Insets(15));
         completedGrid.setStyle(boxStyle);
 
-        // space around the boxes so they don't touch each other or the window edge
         BorderPane.setMargin(currentSection, new Insets(0, 5, 10, 10));
         BorderPane.setMargin(completedSection, new Insets(0, 10, 10, 5));
 
-        root.setCenter(currentSection);   // the box goes in the center, not the bare grid
-        root.setRight(completedSection);
+        border.setCenter(currentSection);
+        border.setRight(completedSection);
     }
          
     public static void main(String[] args) {
