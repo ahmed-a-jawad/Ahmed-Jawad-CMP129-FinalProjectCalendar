@@ -61,9 +61,10 @@ public class TaskApp extends Application{
     private TextField titleBox = new TextField();           //title, date, and search text boxes
     private TextField dateBox = new TextField();
     private TextField searchBox = new TextField();
-    Button sortPriorityButton = new Button("Sort by Priority");             //buttons to sort and select priority
+    Button sortHighPriorityButton = new Button("Sort Priority High-Low");             //buttons to sort and select priority
+    Button sortLowPriorityButton = new Button("Sort Priority Low-High"); 
     private Label priorityText = new Label("Priority: Medium");
-    private Label appTitle = new Label("Task List");
+    private Label appTitle = new Label("Task Organizer");
     
     private BorderPane border = new BorderPane();                       //border pane
     
@@ -85,10 +86,13 @@ public class TaskApp extends Application{
 
         Button searchButton = new Button("Search");
         searchBox.setPromptText("Search for a task");       //search prompt text
-        HBox searchRow = new HBox(10, searchBox, searchButton, sortPriorityButton);     //row for search box, search button, and sort button
+        HBox searchRow = new HBox(20, searchBox, searchButton, sortHighPriorityButton, sortLowPriorityButton);     //row for search box, search button, and sort button
         searchRow.setAlignment(Pos.CENTER_LEFT);
+
+        //HBox prioritySortRow = new HBox(10, sortHighPriorityButton, sortLowPriorityButton);     //row for search box, search button, and sort button
+        //prioritySortRow.setAlignment(Pos.CENTER_LEFT);
         
-        HBox addRow = new HBox(8, addButton);        //row for add task button
+        HBox addRow = new HBox(10, addButton);        //row for add task button
         addRow.setAlignment(Pos.CENTER_LEFT);
 
         AddTaskHandler addHandler = new AddTaskHandler();   //add task handler
@@ -103,17 +107,20 @@ public class TaskApp extends Application{
         for(Button p : prioritySelection) {
             p.setOnAction(priorityHandler);
         }
-        HBox priorityRow = new HBox(8, highButton, mediumButton, lowButton, priorityText);  //row for priority buttons
-        priorityRow.setAlignment(Pos.CENTER_LEFT);
+        HBox priorityButtonRow = new HBox(8, highButton, mediumButton, lowButton, priorityText);  //row for priority buttons
+        priorityButtonRow.setAlignment(Pos.CENTER_LEFT);
 
         SearchHandler searchHandler = new SearchHandler();  //search handler 
         searchButton.setOnAction(searchHandler);
         searchBox.setOnAction(searchHandler);
 
-        SortHandler sortHandler = new SortHandler();        //sort handler
-        sortPriorityButton.setOnAction(sortHandler);
+        SortHandlerHigh sortHandlerHigh = new SortHandlerHigh();        //sort handler
+        sortHighPriorityButton.setOnAction(sortHandlerHigh);
 
-        VBox vbox = new VBox(10, titleRow, inputRow, priorityRow, searchRow, addRow);   //vertical box for all rows
+        SortHandlerLow sortHandlerLow = new SortHandlerLow();          //sort handler
+        sortLowPriorityButton.setOnAction(sortHandlerLow);
+
+        VBox vbox = new VBox(10, titleRow, inputRow, priorityButtonRow, searchRow, addRow);   //vertical box for all rows
         
         vbox.setPadding(new Insets(15, 15, 5, 15));             //space around boxes
         border.setTop(vbox);                                //set vbox to top of border pane
@@ -121,7 +128,7 @@ public class TaskApp extends Application{
 
         Scene scene = new Scene(border,1280,720);       //window size
         primaryStage.setScene(scene);
-        primaryStage.setTitle("Task Scheduler");        //app title
+        primaryStage.setTitle("Task Organizer");        //app title
         primaryStage.show();
 
     }
@@ -172,10 +179,18 @@ public class TaskApp extends Application{
         }
     }
 
-    private class SortHandler implements EventHandler<ActionEvent> {        //sort handler
+    private class SortHandlerHigh implements EventHandler<ActionEvent> {        //sort handler 
         @Override 
-        public void handle(ActionEvent event) {                 //calls sort method and shows tasks
-            sortTasks();
+        public void handle(ActionEvent event) {                 //calls sort method and shows tasks highest first
+            sortTasksHigh();
+            showTasks();
+        }
+    }
+
+    private class SortHandlerLow implements EventHandler<ActionEvent> {          //sort handler
+        @Override 
+        public void handle(ActionEvent event) {                 //calls sort method and shows tasks lowest first
+            sortTasksLow();
             showTasks();
         }
     }
@@ -219,11 +234,25 @@ public class TaskApp extends Application{
     }
 
     
-    private void sortTasks() {                          //selection sort to sort tasks by priority
+    private void sortTasksHigh() {                          //selection sort to sort tasks by priority high to low
         for(int i = 0; i < tasks.size() - 1; i++) {
             int leastPriority = i;
             for(int j = i + 1; j < tasks.size(); j++) {
                 if (tasks.get(j).getPriority() < tasks.get(leastPriority).getPriority()) 
+                    leastPriority = j;  
+            }
+
+            Task temp = tasks.get(i);
+            tasks.set(i, tasks.get(leastPriority));
+            tasks.set(leastPriority , temp);
+        }
+    }
+
+    private void sortTasksLow() {                          //selection sort to sort tasks by priority low to high
+        for(int i = 0; i < tasks.size() - 1; i++) {
+            int leastPriority = i;
+            for(int j = i + 1; j < tasks.size(); j++) {
+                if (tasks.get(j).getPriority() > tasks.get(leastPriority).getPriority()) 
                     leastPriority = j;  
             }
 
@@ -294,7 +323,8 @@ public class TaskApp extends Application{
         }
 
         if (doneRow == 1) {                                 //No tasks text if none are completed
-            completedGrid.add(new Label("No Tasks"), 1, 1);
+            completedGrid.add(new Label("                   No Tasks"), 1, 1);
+
         }
         String boxStyle = "-fx-border-color: black; -fx-border-width: 1;";          //box border for tasks section
         Label currentTitle = new Label("Current Tasks");                        //label text
