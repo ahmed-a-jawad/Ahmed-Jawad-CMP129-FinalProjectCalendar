@@ -61,12 +61,12 @@ public class TaskApp extends Application{
     private TextField titleBox = new TextField();           //title, date, and search text boxes
     private TextField dateBox = new TextField();
     private TextField searchBox = new TextField();
-    Button sortHighPriorityButton = new Button("Sort Priority High-Low");             //buttons to sort and select priority
+    Button sortHighPriorityButton = new Button("Sort Priority High-Low");   //buttons to sort and select priority
     Button sortLowPriorityButton = new Button("Sort Priority Low-High"); 
     private Label priorityText = new Label("Priority: Medium");
     private Label appTitle = new Label("Task Organizer");
     
-    private BorderPane border = new BorderPane();                       //border pane
+    private BorderPane border = new BorderPane();                 //border pane
     
 
     @Override 
